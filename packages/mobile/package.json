@@ -2,7 +2,7 @@
   "name": "monopoli-mobile",
   "version": "1.0.0",
   "private": true,
-  "description": "Aplikasi Android/iPhone (Capacitor) untuk Monopoli 3D. Bukan workspace npm utama: dipasang terpisah saat build aplikasi.",
+  "description": "Aplikasi Android/iPhone (Capacitor) untuk Monoroll. Bukan workspace npm utama: dipasang terpisah saat build aplikasi.",
   "scripts": {
     "web": "cd ../.. && npm run build -w @monopoli/web -- --outDir ../mobile/www --emptyOutDir",
     "android:add": "cap add android",

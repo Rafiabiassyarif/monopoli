@@ -36,12 +36,14 @@ export function markTip(id: string) {
   setJSON(SEEN, [...s]);
 }
 
-/** Tip yang cocok untuk keadaan sekarang dan belum pernah dilihat (null = tidak ada). */
-export function pickTip(state: GameState, me: string | null): Tip | null {
-  if (!tipsOn() || !me || state.phase === 'gameover') return null;
+/** Tip yang hanya berlaku selama situasinya berlangsung — ditutup otomatis begitu lewat. */
+const SITUATIONAL = new Set(['buy', 'auction', 'trade', 'debt', 'jail']);
+
+/** Semua tip yang cocok dengan keadaan sekarang (sudah dilihat atau belum). */
+function candidates(state: GameState, me: string): string[] {
   const s = seen();
   const p = state.players.find((x) => x.id === me);
-  if (!p || p.bankrupt) return null;
+  if (!p || p.bankrupt) return [];
   const mine = actorId(state) === me;
   const cand: string[] = [];
   if (state.trade?.to === me) cand.push('trade');
@@ -52,6 +54,19 @@ export function pickTip(state: GameState, me: string | null): Tip | null {
   for (let g = 0; g < GROUP_COUNT; g++) if (ownsGroup(state, me, g)) cand.push('set');
   if (s.has('set') && !mine && state.phase !== 'auction') cand.push('build');
   if (mine && state.phase === 'roll' && !state.rolled) cand.push('start', 'roll');
-  const id = cand.find((c) => !s.has(c));
+  return cand;
+}
+
+/** Tip yang cocok untuk keadaan sekarang dan belum pernah dilihat (null = tidak ada). */
+export function pickTip(state: GameState, me: string | null): Tip | null {
+  if (!tipsOn() || !me || state.phase === 'gameover') return null;
+  const s = seen();
+  const id = candidates(state, me).find((c) => !s.has(c));
   return id ? TIPS[id] : null;
+}
+
+/** false = tip situasional yang situasinya sudah lewat (mis. tip "Beli" setelah petak dibeli). */
+export function tipStillRelevant(id: string, state: GameState, me: string | null): boolean {
+  if (!SITUATIONAL.has(id)) return true;
+  return !!me && state.phase !== 'gameover' && candidates(state, me).includes(id);
 }

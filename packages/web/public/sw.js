@@ -2,7 +2,7 @@
 // - /assets/* (nama ber-hash) → cache dulu, selamanya
 // - halaman → jaringan dulu, cadangan dari cache saat offline
 // - /ws & /health tidak pernah disentuh
-const CACHE = 'monopoli-v3';
+const CACHE = 'monopoli-v4'; // v4: buang index.html lama yang mungkin tertimpa halaman lain
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icon.svg', './icon-192.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
@@ -41,7 +41,11 @@ self.addEventListener('fetch', (e) => {
     e.respondWith(
       fetch(req)
         .then((res) => {
-          caches.open(CACHE).then((c) => c.put('./index.html', res.clone()));
+          // hanya halaman app (root/index.html) yang sukses yang boleh jadi cadangan offline —
+          // jangan sampai /privacy, /terms, 404, atau 5xx menimpa index.html
+          const base = new URL(self.registration.scope).pathname;
+          const isApp = url.pathname === base || url.pathname === base + 'index.html';
+          if (res.ok && isApp) caches.open(CACHE).then((c) => c.put('./index.html', res.clone()));
           return res.clone();
         })
         .catch(() => caches.match('./index.html')),

@@ -1,7 +1,7 @@
 {
-  "name": "Monopoli 3D",
-  "short_name": "Monopoli",
-  "description": "Monopoli 3D — main lokal lawan bot/teman atau online lewat room.",
+  "name": "Monoroll",
+  "short_name": "Monoroll",
+  "description": "Monoroll — main lokal lawan bot/teman atau online lewat room.",
   "lang": "id",
   "start_url": "./",
   "scope": "./",

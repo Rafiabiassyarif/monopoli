@@ -136,6 +136,8 @@ export function LegalLinks() {
 
 // ======================= landing page =======================
 
+const FEATURE_ACCENTS = ['#fbbf24', '#38bdf8', '#34d399', '#f87171', '#c084fc', '#fb923c'];
+
 export function Landing({ theme, auth, invitedCode, onLogin, onGuest }: { theme: Theme; auth: Auth; invitedCode: string | null; onLogin: () => void; onGuest: () => void }) {
   useLang();
   const features: { icon: ReactNode; title: string; text: string }[] = [
@@ -154,7 +156,7 @@ export function Landing({ theme, auth, invitedCode, onLogin, onGuest }: { theme:
       </div>
       <section className="hero">
         <span className="eyebrow">{t('Permainan papan 3D · gratis di browser')}</span>
-        <h1 className="logo">MONOPOLI</h1>
+        <h1 className="logo">MONOROLL</h1>
         <p className="hero-sub">{t('Beli kota-kota favoritmu, bangun hotel, tagih sewa, dan jadi yang terkaya. Main sendiri melawan bot, bergantian di satu perangkat, atau online bersama teman.')}</p>
         {invitedCode && <div className="notice">{tj('Kamu diundang ke room {code}. Masuk atau main sebagai tamu untuk bergabung.', { code: <b>{invitedCode}</b> })}</div>}
         <div className="hero-cta">
@@ -185,32 +187,36 @@ export function Landing({ theme, auth, invitedCode, onLogin, onGuest }: { theme:
         </div>
       </section>
 
-      <section className="features">
-        {features.map((f) => (
-          <div key={f.title} className="feature panel">
-            <span className="feature-icon">{f.icon}</span>
-            <b>{f.title}</b>
-            <p>{f.text}</p>
-          </div>
-        ))}
+      <section className="features-wrap panel">
+        <h2>{t('Semua yang ada di dalamnya')}</h2>
+        <div className="features">
+          {features.map((f, k) => (
+            // warna aksen bergiliran, diambil dari warna grup properti papan
+            <div key={f.title} className="feature" style={{ ['--c' as string]: FEATURE_ACCENTS[k % FEATURE_ACCENTS.length] }}>
+              <span className="feature-icon">{f.icon}</span>
+              <b>{f.title}</b>
+              <p>{f.text}</p>
+            </div>
+          ))}
+        </div>
       </section>
 
       <section className="steps panel">
         <h2>{t('Mulai dalam 3 langkah')}</h2>
-        <div className="steps-grid">
-          <div className="step-card">
+        <ol className="steps-grid">
+          <li className="step-card">
             <span className="step-num">1</span>
             <div className="step-text">{tj('{b} Cukup ketik email lalu masukkan kode yang dikirim — tanpa daftar, tanpa password. Atau pakai akun Google.', { b: <b>{t('Masuk atau jadi tamu.')}</b> })}</div>
-          </div>
-          <div className="step-card">
+          </li>
+          <li className="step-card">
             <span className="step-num">2</span>
             <div className="step-text">{tj('{b} Pilih room terbuka, masukkan kode dari teman, atau terima undangan.', { b: <b>{t('Buat room atau gabung.')}</b> })}</div>
-          </div>
-          <div className="step-card">
+          </li>
+          <li className="step-card">
             <span className="step-num">3</span>
             <div className="step-text">{tj('{b} Pilih tema, modal awal, dan aturan — lalu lempar dadu!', { b: <b>{t('Atur & mainkan.')}</b> })}</div>
-          </div>
-        </div>
+          </li>
+        </ol>
       </section>
 
       {!IS_APP && <InstallApp />}
@@ -285,7 +291,7 @@ function InstallApp() {
         <li>{t('Tekan "Unduh APK Android" di HP Android-mu.')}</li>
         <li>{t('Buka file monopoli.apk dari notifikasi atau folder Download.')}</li>
         <li>{t('Kalau diminta, izinkan "Pasang aplikasi tak dikenal" untuk browser/File Manager, lalu tekan Pasang.')}</li>
-        <li>{t('Buka Monopoli dari layar utama. Main lokal bisa tanpa internet.')}</li>
+        <li>{t('Buka Monoroll dari layar utama. Main lokal bisa tanpa internet.')}</li>
       </ol>
       {installEvt && (
         <button className="btn block" onClick={() => void installEvt?.prompt().finally(() => ((installEvt = null), force((n) => n + 1)))}>
@@ -311,7 +317,7 @@ function InstallApp() {
           {tj('Tekan tombol {share} Bagikan di bawah layar.', { share: <Share size={14} className="inline-ic" aria-hidden /> })}
         </li>
         <li>{t('Gulir lalu pilih "Tambah ke Layar Utama", lalu tekan Tambah.')}</li>
-        <li>{t('Buka Monopoli dari layar utama.')}</li>
+        <li>{t('Buka Monoroll dari layar utama.')}</li>
       </ol>
       <p className="muted small">{t('Apple tidak mengizinkan file aplikasi dipasang langsung di luar App Store, jadi iPhone memakai cara ini.')}</p>
     </div>

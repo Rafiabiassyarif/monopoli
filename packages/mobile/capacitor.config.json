@@ -1,6 +1,6 @@
 {
   "appId": "com.monopoli3d.app",
-  "appName": "Monopoli",
+  "appName": "Monoroll",
   "webDir": "www",
   "android": {
     "backgroundColor": "#0b0d14"

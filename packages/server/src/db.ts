@@ -75,7 +75,11 @@ export class Db {
       try {
         this.data = JSON.parse(readFileSync(file, 'utf8'));
       } catch (e) {
-        if ((e as NodeJS.ErrnoException).code !== 'ENOENT') console.error('gagal memuat akun', e);
+        if ((e as NodeJS.ErrnoException).code !== 'ENOENT') {
+          // file ada tapi rusak: JANGAN mulai kosong lalu menimpa semua akun → berhenti, minta dipulihkan dari backup
+          console.error(`gagal memuat akun dari ${file} — pulihkan dari data/backups lalu jalankan ulang`, e);
+          throw e;
+        }
       }
       setInterval(() => this.flush(), 3000).unref();
     }
@@ -100,6 +104,7 @@ export class Db {
       writeFileSync(this.file + '.tmp', JSON.stringify(this.data));
       renameSync(this.file + '.tmp', this.file);
     } catch (e) {
+      this.dirty = true; // coba lagi di putaran berikutnya
       console.error('gagal menyimpan akun', e);
     }
   }
@@ -257,7 +262,9 @@ export class Db {
   freeUsername(base: string): string {
     let b = base.toLowerCase().replace(/[^a-z0-9_]/g, '').slice(0, 12);
     if (b.length < 3) b = (b + 'pemain').slice(0, 6);
-    if (!this.byName.has(b)) return b;
+    // nama admin (ADMIN_USERNAMES) tidak pernah dibuat otomatis dari email/Google
+    const reserved = new Set((process.env.ADMIN_USERNAMES ?? '').split(',').map((x) => x.trim().toLowerCase()));
+    if (!this.byName.has(b) && !reserved.has(b)) return b;
     for (let i = 2; i < 10_000; i++) if (!this.byName.has(`${b}${i}`)) return `${b}${i}`;
     return `${b}${randomBytes(2).toString('hex')}`;
   }

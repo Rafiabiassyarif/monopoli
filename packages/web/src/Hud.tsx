@@ -73,7 +73,7 @@ import { isMuted, setMuted, sfx } from './sfx';
 import { MusicLink } from './MusicLink';
 import { musicOn, musicVolume, setMusicOn, setMusicVolume } from './music';
 import { playTileAnim, setTileAnimOn, tileAnimAt, tileAnimOn } from './tileAnims';
-import { markTip, pickTip, setTipsOn, tipsOn } from './tips';
+import { markTip, pickTip, setTipsOn, tipStillRelevant, tipsOn } from './tips';
 import { can3d, setBoard2d, useBoard2d } from './boardMode';
 import { useFxIdle } from './scene/busy';
 import { t, tj, tr, useLang } from './i18n';
@@ -261,11 +261,16 @@ export function Hud(props: Props) {
   const [tip, setTip] = useState<ReturnType<typeof pickTip>>(null);
   const [tipNonce, setTipNonce] = useState(0);
   useEffect(() => {
+    // tip situasional yang sudah basi (petak sudah dibeli, lelang selesai, …) ditutup tanpa ditandai "dilihat"
+    if (tip && !tipStillRelevant(tip.id, state, spectator ? null : me ?? controlling)) {
+      setTip(null);
+      return;
+    }
     if (tip || !idle || panel) return;
     const next = pickTip(state, spectator ? null : me ?? controlling);
     if (next) setTip(next);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.seq, idle, panel, tipNonce, me, controlling, spectator]);
+  }, [state.seq, idle, panel, tipNonce, me, controlling, spectator, tip?.id]);
 
   return (
     <div className="hud">

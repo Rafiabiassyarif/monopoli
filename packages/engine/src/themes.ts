@@ -442,7 +442,30 @@ export function validateTheme(x: unknown): string[] {
   if (!t.corners || !['go', 'jail', 'parking', 'gotojail'].every((k) => str((t.corners as any)[k]))) e.push('corners go/jail/parking/gotojail wajib');
   if (!t.deckNames || !str(t.deckNames.chance) || !str(t.deckNames.community)) e.push('deckNames wajib');
   if (!t.visual || !['modern', 'classic', 'onion', 'pagoda', 'ninja', 'tropical'].includes(t.visual.buildings as string)) e.push('visual.buildings tidak valid');
-  if (t.visual?.landmark !== undefined && !(LANDMARKS as readonly string[]).includes(t.visual.landmark)) e.push('visual.landmark tidak valid');
+  // warna dipakai mentah di CSS (linear-gradient) & three.js → wajib hex, jangan biarkan string bebas
+  const hex = (v: unknown) => typeof v === 'string' && /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(v);
+  if (t.visual) {
+    if (!Array.isArray(t.visual.sky) || t.visual.sky.length !== 2 || !t.visual.sky.every(hex)) e.push('visual.sky harus 2 warna hex ["#rrggbb","#rrggbb"]');
+    for (const k of ['table', 'board', 'boardCenter', 'accent', 'fog', 'lightColor'] as const)
+      if (!hex(t.visual[k])) e.push(`visual.${k} harus warna hex #rrggbb`);
+  }
+  const optText = (v: unknown, max: number) => v === undefined || (typeof v === 'string' && v.length <= max);
+  if (!optText(t.flag, 16)) e.push('flag maks 16 karakter');
+  if (!optText(t.description, 300)) e.push('description maks 300 huruf');
+  if (t.currency) {
+    if (!optText(t.currency.suffix, 12)) e.push('currency.suffix maks 12 huruf');
+    if (t.currency.locale !== undefined) {
+      let ok = typeof t.currency.locale === 'string' && t.currency.locale.length <= 20;
+      if (ok)
+        try {
+          new Intl.NumberFormat(t.currency.locale);
+        } catch {
+          ok = false;
+        }
+      if (!ok) e.push('currency.locale tidak valid (contoh: id-ID)');
+    }
+  }
+  if (t.visual?.landmark !== undefined &&!(LANDMARKS as readonly string[]).includes(t.visual.landmark)) e.push('visual.landmark tidak valid');
   if (t.cards !== undefined && (typeof t.cards !== 'object' || !t.cards || Object.entries(t.cards).some(([k, v]) => !/^[cd]\d{1,2}$/.test(k) || typeof v !== 'string' || v.length > 200)))
     e.push('cards: kunci c1..c16/d1..d16, isi teks maks 200 huruf');
   e.push(...customDecksErrors(t.decks));

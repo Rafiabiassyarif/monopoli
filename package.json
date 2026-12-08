@@ -2,7 +2,7 @@
   "name": "monopoli-3d",
   "version": "0.1.0",
   "private": true,
-  "description": "Monopoli 3D — lokal (bot/teman) & online, tema bisa dikustom.",
+  "description": "Monoroll — lokal (bot/teman) & online, tema bisa dikustom.",
   "workspaces": [
     "packages/engine",
     "packages/server",

@@ -1,7 +1,7 @@
 // Uji fitur online tambahan: anti-curang, putus koneksi, keluar → bot, pindah host, main lagi, persistensi.
 import { afterAll, expect, it } from 'vitest';
 import { spawn, type ChildProcess } from 'node:child_process';
-import { mkdtempSync } from 'node:fs';
+import { existsSync, mkdtempSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import WebSocket from 'ws';
@@ -171,6 +171,9 @@ it('room & game dipulihkan setelah server restart', async () => {
   a.send({ t: 'start' });
   const s1 = await a.until(() => a.state());
   a.ws.close();
+  // di Windows SIGTERM = hard kill (handler simpan tidak jalan) → tunggu snapshot berkala tertulis dulu
+  const t0 = Date.now();
+  while (!(existsSync(file) && readFileSync(file, 'utf8').includes(ja.room.code)) && Date.now() - t0 < 15000) await new Promise((r) => setTimeout(r, 200));
   await new Promise<void>((r) => (srv.once('exit', () => r()), srv.kill('SIGTERM')));
   srv = await server(port, env);
   const a2 = client(port);

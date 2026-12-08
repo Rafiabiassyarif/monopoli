@@ -14,7 +14,7 @@ interface Doc {
 const privacy: Record<Lang, Doc> = {
   id: {
     title: 'Kebijakan Privasi',
-    intro: 'Kebijakan ini menjelaskan data apa yang dikumpulkan Monopoli 3D, untuk apa, dan bagaimana kamu bisa mengendalikannya. Kamu bisa bermain sebagai tamu tanpa memberikan data pribadi apa pun.',
+    intro: 'Kebijakan ini menjelaskan data apa yang dikumpulkan Monoroll, untuk apa, dan bagaimana kamu bisa mengendalikannya. Kamu bisa bermain sebagai tamu tanpa memberikan data pribadi apa pun.',
     sections: [
       ['Data yang kami simpan', [
         'Akun: username, nama tampilan, warna & bidak pilihan, dan password yang disimpan dalam bentuk hash (scrypt) — password aslinya tidak pernah disimpan.',
@@ -48,7 +48,7 @@ const privacy: Record<Lang, Doc> = {
   },
   en: {
     title: 'Privacy Policy',
-    intro: 'This policy explains what data Monopoli 3D collects, why, and how you can control it. You can play as a guest without giving any personal data.',
+    intro: 'This policy explains what data Monoroll collects, why, and how you can control it. You can play as a guest without giving any personal data.',
     sections: [
       ['Data we store', [
         'Account: username, display name, chosen color & token, and your password stored as a hash (scrypt) — the password itself is never stored.',
@@ -85,11 +85,11 @@ const privacy: Record<Lang, Doc> = {
 const terms: Record<Lang, Doc> = {
   id: {
     title: 'Ketentuan Layanan',
-    intro: 'Dengan memakai Monopoli 3D kamu setuju dengan ketentuan berikut.',
+    intro: 'Dengan memakai Monoroll kamu setuju dengan ketentuan berikut.',
     sections: [
       ['Permainan', [
-        'Monopoli 3D adalah game papan gratis untuk hiburan. Semua uang di dalam game adalah uang mainan dan tidak bisa ditukar dengan uang atau barang sungguhan.',
-        'Monopoli 3D adalah proyek penggemar yang tidak berafiliasi dengan, disponsori, atau disetujui oleh Hasbro. MONOPOLY adalah merek dagang Hasbro.',
+        'Monoroll adalah game papan gratis untuk hiburan. Semua uang di dalam game adalah uang mainan dan tidak bisa ditukar dengan uang atau barang sungguhan.',
+        'Monoroll adalah proyek penggemar yang tidak berafiliasi dengan, disponsori, atau disetujui oleh Hasbro. MONOPOLY adalah merek dagang Hasbro.',
       ]],
       ['Akun', [
         'Kamu bertanggung jawab menjaga kerahasiaan password dan perangkatmu.',
@@ -108,11 +108,11 @@ const terms: Record<Lang, Doc> = {
   },
   en: {
     title: 'Terms of Service',
-    intro: 'By using Monopoli 3D you agree to the following terms.',
+    intro: 'By using Monoroll you agree to the following terms.',
     sections: [
       ['The game', [
-        'Monopoli 3D is a free board game for entertainment. All in-game money is play money and cannot be exchanged for real money or goods.',
-        'Monopoli 3D is a fan project and is not affiliated with, sponsored or endorsed by Hasbro. MONOPOLY is a trademark of Hasbro.',
+        'Monoroll is a free board game for entertainment. All in-game money is play money and cannot be exchanged for real money or goods.',
+        'Monoroll is a fan project and is not affiliated with, sponsored or endorsed by Hasbro. MONOPOLY is a trademark of Hasbro.',
       ]],
       ['Accounts', [
         'You are responsible for keeping your password and device secure.',
@@ -141,7 +141,7 @@ function render(doc: Doc, lang: Lang, path: string) {
   const ask = lang === 'id' ? 'Pertanyaan atau permintaan data:' : 'Questions or data requests:';
   const links = lang === 'id' ? ['Kebijakan Privasi', 'Ketentuan Layanan'] : ['Privacy Policy', 'Terms of Service'];
   return `<!doctype html><html lang="${lang}"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>${esc(doc.title)} — Monopoli 3D</title>
+<title>${esc(doc.title)} — Monoroll</title>
 <style>
 :root{color-scheme:dark;--bg:#0b1020;--card:#121a33;--fg:#e8ecf8;--mute:#9aa6c7;--acc:#facc15}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}

@@ -355,7 +355,7 @@ export function App() {
               )}
               <div className="brand">
                 <span className="eyebrow">{t('Permainan papan 3D')}</span>
-                <h1 className="logo">MONOPOLI</h1>
+                <h1 className="logo">MONOROLL</h1>
                 <div className="brand-sub">
                   <Flag theme={theme} size={14} /> {t('Edisi {name}', { name: t(theme.name) })}
                 </div>
@@ -1393,7 +1393,11 @@ function ThemeStudio({ custom, onSave, onUse, onBack, onError }: { custom: Theme
             className="btn"
             onClick={() => {
               try {
-                setDraft(JSON.parse(json));
+                const parsed = JSON.parse(json);
+                const errs = validateTheme(parsed);
+                // jangan pasang draft yang belum valid: field hilang/salah tipe bikin editor & preview crash
+                if (errs.length) return onError(t('JSON tidak valid: {err}', { err: errs.slice(0, 3).join('; ') }));
+                setDraft(parsed);
               } catch (e) {
                 onError(t('JSON tidak valid: {err}', { err: (e as Error).message }));
               }

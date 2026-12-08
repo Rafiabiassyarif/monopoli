@@ -5,7 +5,7 @@ import { spawn, type ChildProcess } from 'node:child_process';
 import WebSocket from 'ws';
 import type { AccountPrivate, AuthResult, DirectMessage, FriendsData, Profile, ServerMsg } from '@monopoli/engine';
 
-const PORT = 3994;
+const PORT = 3998; // unik per file: tes server jalan paralel
 const BASE = `http://localhost:${PORT}`;
 let srv: ChildProcess;
 let out = '';
@@ -218,11 +218,20 @@ it('masuk dengan email + kode: akun dibuat otomatis, kode sekali pakai & terbata
   // email yang sudah terdaftar → masuk ke akun yang sama
   const reg2 = await api<AuthResult>('/register', { body: { username: 'sinta', password: 'rahasia1', email: 'sinta@contoh.com' } });
   expect(reg2.status).toBe(201);
+  expect((await api('/verify-email', { body: { token: await mailToken('verify') } })).status).toBe(200);
   const s2 = await api<{ exists: boolean }>('/email/start', { body: { email: 'sinta@contoh.com' } });
   expect(s2.data.exists).toBe(true);
   const again = await api<AuthResult>('/email/verify', { body: { email: 'sinta@contoh.com', code: await lastCode('sinta@contoh.com') } });
   expect(again.data.user.username).toBe('sinta');
   expect(again.data.created).toBeFalsy();
+
+  // email didaftarkan orang lain TANPA dikonfirmasi → login pakai kode email tidak boleh masuk ke akun itu
+  expect((await api('/register', { body: { username: 'penyusup', password: 'rahasia1', email: 'korban@contoh.com' } })).status).toBe(201);
+  await api('/email/start', { body: { email: 'korban@contoh.com' } });
+  const kb = await api<AuthResult>('/email/verify', { body: { email: 'korban@contoh.com', code: await lastCode('korban@contoh.com') } });
+  expect(kb.status).toBe(200);
+  expect(kb.data.user.username).not.toBe('penyusup');
+  expect(kb.data.created).toBe(true);
 
   // 5 kode salah → kode hangus
   await api('/email/start', { body: { email: 'tono@contoh.com' } });

@@ -1,6 +1,8 @@
-# Monopoli 3D
+# Monoroll
 
-Monopoli 3D di browser (React + Three.js). Main lokal (bot / teman 1 perangkat) atau online lewat room. Tema bisa diganti & dikustom lewat Studio Tema.
+Monoroll di browser (React + Three.js). Main lokal (bot / teman 1 perangkat) atau online lewat room. Tema bisa diganti & dikustom lewat Studio Tema.
+
+Main sekarang: https://monoroll.kroombox.com
 
 ## Jalankan
 
@@ -25,8 +27,8 @@ Pasang di belakang reverse proxy HTTPS (Caddy/Nginx/Cloudflare) supaya WebSocket
 | `GOOGLE_CLIENT_ID` | – | aktifkan tombol "Masuk dengan Google" (lihat di bawah) |
 | `SMTP_USER` / `SMTP_PASS` | – | akun pengirim email (verifikasi email & lupa password). Gmail: pakai *App Password* |
 | `SMTP_HOST` / `SMTP_PORT` | `smtp.gmail.com` / `465` | server SMTP (465 = TLS, 587 = STARTTLS) |
-| `SMTP_FROM` | `Monopoli 3D <SMTP_USER>` | nama & alamat pengirim |
-| `APP_URL` | (alamat browser) | alamat game untuk link di email, mis. `https://monopoli.contoh.com` |
+| `SMTP_FROM` | `Monoroll <SMTP_USER>` | nama & alamat pengirim |
+| `APP_URL` | (alamat browser) | alamat game untuk link di email, mis. `https://monoroll.kroombox.com` |
 | `ADMIN_USERNAMES` | – | username admin (pisah koma) — bisa melihat & menutup laporan pemain |
 | `ADMIN_EMAIL` | – | laporan pemain baru juga dikirim ke email ini |
 | `CONTACT_EMAIL` | `ADMIN_EMAIL`/`SMTP_USER` | kontak di halaman Kebijakan Privasi & Ketentuan |
@@ -41,7 +43,7 @@ Pasang di belakang reverse proxy HTTPS (Caddy/Nginx/Cloudflare) supaya WebSocket
 ### Login Google
 
 1. Buka Google Cloud Console → APIs & Services → Credentials → Create credentials → **OAuth client ID** → tipe **Web application**.
-2. Di *Authorized JavaScript origins* isi alamat game, mis. `http://localhost:5180` (dev), `http://localhost:3020`, dan domain produksimu (`https://monopoli.contoh.com`).
+2. Di *Authorized JavaScript origins* isi alamat game, mis. `http://localhost:5180` (dev), `http://localhost:3020`, dan domain produksimu (`https://monoroll.kroombox.com`).
 3. Client ID (bukan rahasia) bisa ditaruh di `monopoli.config.json` → `{ "googleClientId": "..." }`, atau di file `.env` di akar proyek (contoh di `.env.example`): `GOOGLE_CLIENT_ID="xxxx.apps.googleusercontent.com"`, lalu jalankan ulang `npm run dev`. Server membaca `.env` otomatis; `.env` tidak ikut ter-commit. Client secret tidak dibutuhkan.
 
 Tanpa `GOOGLE_CLIENT_ID`, login username + password dan mode tamu tetap jalan; tombol Google disembunyikan.
@@ -117,7 +119,7 @@ Main online: kartu & efek tema milik host dipakai semua pemain di room itu.
 
 Pengaturan sekali di GitHub → repo → **Settings → Secrets and variables → Actions**:
 
-1. **Variables** → `SERVER_URL` = alamat server game setelah di-hosting (mis. `https://monopoli.contoh.com`). Kosong = APK hanya main lokal/offline (lawan bot & teman satu HP).
+1. **Variables** → `SERVER_URL` = alamat server game setelah di-hosting (mis. `https://monoroll.kroombox.com`). Kosong = APK hanya main lokal/offline (lawan bot & teman satu HP).
 2. **Secrets** → `ANDROID_KEYSTORE_BASE64`, `ANDROID_KEYSTORE_PASSWORD`, `ANDROID_KEY_ALIAS`, `ANDROID_KEY_PASSWORD` — isinya ada di `android-signing/RAHASIA-github-secrets.txt` (folder ini tidak ikut di-commit). Dengan kunci tetap, pemain bisa update aplikasi tanpa uninstall. Tanpa secrets, Actions membuat APK debug.
 3. Jalankan ulang: tab **Actions → Android APK → Run workflow** (atau push apa saja ke `main`).
 
@@ -128,7 +130,7 @@ Build APK di komputer sendiri (butuh Android Studio + JDK 21):
 ```bash
 cd packages/mobile
 npm install
-VITE_APP=1 VITE_SERVER_URL=https://monopoli.contoh.com npm run web
+VITE_APP=1 VITE_SERVER_URL=https://monoroll.kroombox.com npm run web
 npx cap add android && npm run assets && npx cap sync android
 npx cap open android        # Build → Build APK(s)
 ```

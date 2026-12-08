@@ -292,7 +292,7 @@ export function Board2D({
 
         <div className="b2-center">
           <div className="b2-head">
-            <b className="b2-logo">MONOPOLI</b>
+            <b className="b2-logo">MONOROLL</b>
             <span className="b2-edition">
               <Flag theme={theme} size={12} /> {t('Edisi {name}', { name: tr(theme.name) })}
             </span>

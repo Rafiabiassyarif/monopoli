@@ -1,4 +1,4 @@
-// Komponen 3D Landmark Vektor & Hologram Kota untuk Papan Monopoli 3D.
+// Komponen 3D Landmark Vektor & Hologram Kota untuk Papan Monoroll.
 // Ditampilkan di atas petak yang dipilih (selected) atau disorot (hovered) dengan animasi halus.
 
 import { useRef } from 'react';

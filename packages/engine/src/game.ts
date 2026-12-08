@@ -322,7 +322,11 @@ export function createGame(players: NewPlayer[], seed = Date.now(), options: Par
     const deeds = shuffle(s, BOARD.filter((t) => isOwnable(t.index)).map((t) => t.index));
     for (const p of s.players)
       for (let k = 0; k < 2; k++) {
-        const i = deeds.pop()!;
+        // uang awal kecil (opsi kustom) → jangan sampai saldo minus: ambil akta yang masih terbeli saja
+        let at = deeds.length - 1;
+        while (at >= 0 && BOARD[deeds[at]].price! > p.cash) at--;
+        if (at < 0) break;
+        const i = deeds.splice(at, 1)[0];
         s.tiles[i].owner = p.id;
         p.cash -= BOARD[i].price!;
         p.stats.bought++;
@@ -464,7 +468,8 @@ function transfer(s: GameState, from: Player | null, to: Player | null, amount: 
     from.stats.rentOut += amount;
     to.stats.rentIn += amount;
   }
-  else if (from && s.options.freeParkingPot && (reason === 'tax' || reason === 'card')) s.pot += amount;
+  // hanya uang yang dibayar ke BANK yang masuk pot (bukan kartu "bayar ke tiap pemain")
+  else if (from && !to && s.options.freeParkingPot && (reason === 'tax' || reason === 'card')) s.pot += amount;
   emit(s, { type: 'pay', from: from?.id ?? null, to: to?.id ?? null, amount, reason });
 }
 
@@ -711,7 +716,21 @@ export function taxFor(s: GameState, pid: string, tile: number): number {
   return t.tax!;
 }
 
+// Kartu "maju ke X" / "mundur N" bisa mendarat di petak kartu lagi → ambil kartu lagi. Dek kustom
+// (mis. satu-satunya kartu = maju ke petak Kesempatan) bisa bikin rekursi tanpa akhir → batasi.
+const MAX_CARD_CHAIN = 3;
+let cardChain = 0;
 function drawCard(s: GameState, p: Player, deck: Deck): void {
+  if (cardChain >= MAX_CARD_CHAIN) return;
+  cardChain++;
+  try {
+    drawCardOnce(s, p, deck);
+  } finally {
+    cardChain--;
+  }
+}
+
+function drawCardOnce(s: GameState, p: Player, deck: Deck): void {
   const list = s.decks[deck];
   const id = list.shift();
   if (!id) return; // tumpukan kosong (semua kartu bebas penjara sedang dipegang)

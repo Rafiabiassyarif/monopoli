@@ -505,8 +505,18 @@ function handle(ws: WebSocket, ctx: Ctx, raw: string) {
     case 'hello': {
       const u = db.userForToken(m.token);
       send(ws, { t: 'hello', user: u ? publicUser(u) : null });
-      if (!u || ctx.user?.id === u.id) return;
-      ctx.user = u;
+      if (ctx.user?.id === u?.id) return;
+      // lepas koneksi ini dari presence akun lama (logout / ganti akun di socket yang sama)
+      if (ctx.user) {
+        const old = presence.get(ctx.user.id);
+        old?.delete(ws);
+        if (old && !old.size) {
+          presence.delete(ctx.user.id);
+          friendsChanged(ctx.user.id);
+        }
+      }
+      ctx.user = u ?? undefined;
+      if (!u) return;
       const set = presence.get(u.id) ?? new Set<WebSocket>();
       const first = set.size === 0;
       set.add(ws);
@@ -660,6 +670,7 @@ function saveRooms() {
     writeFileSync(DATA_FILE + '.tmp', JSON.stringify(data));
     renameSync(DATA_FILE + '.tmp', DATA_FILE);
   } catch (e) {
+    dirty = true; // coba lagi di putaran berikutnya
     logError('gagal menyimpan room', e);
   }
 }
@@ -679,7 +690,13 @@ function loadRooms() {
     }
     if (list.length) console.log(`memulihkan ${list.length} room dari ${DATA_FILE}`);
   } catch (e) {
-    if ((e as NodeJS.ErrnoException).code !== 'ENOENT') console.error('gagal memuat room', e);
+    if ((e as NodeJS.ErrnoException).code !== 'ENOENT') {
+      console.error('gagal memuat room', e);
+      // simpan file rusak dengan nama lain supaya tidak tertimpa snapshot kosong (bisa diperiksa/dipulihkan manual)
+      try {
+        renameSync(DATA_FILE, `${DATA_FILE}.corrupt-${Date.now()}`);
+      } catch {}
+    }
   }
 }
 loadRooms();
@@ -713,7 +730,7 @@ const MIME: Record<string, string> = {
 const COMPRESSIBLE = new Set(['.html', '.js', '.mjs', '.css', '.svg', '.json', '.webmanifest', '.txt']);
 const gzCache = new Map<string, Buffer>();
 
-const ipOf = (req: IncomingMessage) => (process.env.TRUST_PROXY ? String(req.headers['x-forwarded-for'] ?? '').split(',')[0].trim() : '') || req.socket.remoteAddress || '?';
+const ipOf = (req: IncomingMessage) => (process.env.TRUST_PROXY ? String(req.headers['x-forwarded-for'] ?? '').split(',').pop()!.trim() /* entri paling kanan = ditambahkan proxy kita, tidak bisa dipalsukan klien */ : '') || req.socket.remoteAddress || '?';
 
 // Aplikasi Android/iPhone (Capacitor) memuat game dari dalam aplikasi (origin https://localhost /
 // capacitor://localhost) lalu memanggil API server ini → izinkan origin itu (CORS). Tambahan: CORS_ORIGINS=a,b
@@ -832,7 +849,7 @@ process.on('uncaughtException', (e) => logError('uncaughtException', e));
 process.on('unhandledRejection', (e) => logError('unhandledRejection', e));
 
 http.listen(PORT, () => {
-  console.log(`Monopoli server :${PORT}  (ws /ws)`);
+  console.log(`Monoroll server :${PORT}  (ws /ws)`);
   if (!process.env.SMTP_USER || !process.env.SMTP_PASS)
     console.warn('⚠  SMTP belum diatur (SMTP_USER / SMTP_PASS di .env): kode masuk email TIDAK terkirim, hanya dicetak di jendela ini.');
 });

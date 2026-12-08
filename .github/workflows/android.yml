@@ -3,7 +3,7 @@
 #   https://github.com/<pemilik>/<repo>/releases/latest/download/monopoli.apk
 #
 # Pengaturan (GitHub → Settings → Secrets and variables → Actions):
-#   Variables  SERVER_URL          alamat server game online, mis. https://monopoli.contoh.com
+#   Variables  SERVER_URL          alamat server game online, mis. https://monoroll.kroombox.com
 #                                  (kosong = APK hanya main lokal/offline)
 #   Secrets    ANDROID_KEYSTORE_BASE64, ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
 #                                  kunci tanda tangan tetap → pemain bisa update tanpa uninstall.
@@ -117,7 +117,7 @@ jobs:
           tag_name: android-v1.0.${{ github.run_number }}
           name: Monopoli Android 1.0.${{ github.run_number }}
           body: |
-            APK Android Monopoli 3D. Unduh **monopoli.apk** di bawah lalu buka di HP Android.
+            APK Android Monoroll. Unduh **monopoli.apk** di bawah lalu buka di HP Android.
             Server online: ${{ vars.SERVER_URL || 'belum diatur (main lokal saja)' }}
           files: monopoli.apk
           make_latest: true

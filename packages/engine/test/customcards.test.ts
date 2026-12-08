@@ -44,6 +44,26 @@ describe('kartu kustom', () => {
     expect(again.decks.chance).toEqual(['xc1']);
     expect(again.cardDefs?.chance?.[0].effect.kind).toBe('jailFree');
   });
+
+  it('kartu "maju ke petak Kesempatan" tidak bikin rekursi tanpa akhir', () => {
+    const decks = { chance: [{ text: 'Maju ke Kesempatan', effect: { kind: 'advance' as const, to: 7 } }] };
+    let hit = 0;
+    for (let seed = 1; seed < 400 && hit < 3; seed++) {
+      let s = createGame(P(2), seed, {}, decks);
+      s = applyAction(s, 'p0', { type: 'roll' });
+      if (s.players[0].pos !== 7) continue;
+      hit++;
+      expect(s.events.filter((e) => e.type === 'card').length).toBeLessThanOrEqual(3);
+    }
+    expect(hit).toBeGreaterThan(0);
+  });
+});
+
+describe('aturan rumah', () => {
+  it('Permainan Singkat dengan uang awal kecil: saldo tidak minus', () => {
+    for (let seed = 1; seed < 30; seed++)
+      for (const p of createGame(P(6), seed, { shortGame: true, startCash: 500 }).players) expect(p.cash).toBeGreaterThanOrEqual(0);
+  });
 });
 
 describe('kartu rahasia', () => {

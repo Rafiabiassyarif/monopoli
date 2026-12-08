@@ -110,7 +110,7 @@ export function makeBoardTexture(theme: Theme, hi = true): THREE.CanvasTexture {
   g.textAlign = 'center';
   g.textBaseline = 'middle';
   g.font = `800 ${S * 0.95}px ${FONT}`;
-  g.fillText('MONOPOLI', 0, -0.05 * S);
+  g.fillText('MONOROLL', 0, -0.05 * S);
   g.font = `700 ${S * 0.32}px ${FONT}`;
   g.fillText(tt('Edisi {name}', { name: tr(theme.name) }).toUpperCase(), 0, S * 1.25);
   g.fillStyle = v.boardCenter;

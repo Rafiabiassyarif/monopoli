@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, expect, it } from 'vitest';
 import { spawn, type ChildProcess } from 'node:child_process';
 
-const PORT = 3994;
+const PORT = 3997; // unik per file: tes server jalan paralel
 let srv: ChildProcess;
 beforeAll(async () => {
   srv = spawn(process.execPath, ['--import', 'tsx', 'src/index.ts'], { cwd: new URL('..', import.meta.url), env: { ...process.env, PORT: String(PORT), PERSIST: '0' } });

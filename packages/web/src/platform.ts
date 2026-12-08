@@ -1,6 +1,6 @@
 // Tempat game berjalan: browser biasa, atau aplikasi Android/iPhone (Capacitor) yang memuat file game
 // dari dalam APK. Di aplikasi, alamat server online diambil dari VITE_SERVER_URL saat build
-// (mis. https://monopoli.contoh.com); tanpa itu aplikasi jalan offline (main lokal lawan bot/teman).
+// (mis. https://monoroll.kroombox.com); tanpa itu aplikasi jalan offline (main lokal lawan bot/teman).
 
 /** true kalau berjalan di dalam aplikasi Android/iPhone (bukan browser). */
 export const IS_APP = import.meta.env.VITE_APP === '1' || !!(globalThis as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.();

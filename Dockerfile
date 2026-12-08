@@ -1,4 +1,4 @@
-# Monopoli 3D — satu container: server WebSocket + web hasil build.
+# Monoroll — satu container: server WebSocket + web hasil build.
 #   docker build -t monopoli .
 #   docker run -p 3020:3020 -v monopoli-data:/app/packages/server/data monopoli
 FROM node:22-alpine AS build

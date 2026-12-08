@@ -147,12 +147,22 @@ export function createApi(db: Db, social: Social) {
   };
   const mailVerify = (req: IncomingMessage, u: UserRec, email: string) => {
     const t = db.newMailToken(u.id, 'verify', 24 * 60, email);
-    return sendMail(gameMail(email, 'Konfirmasi email akun Monopoli 3D', `Halo ${u.displayName}, tekan tombol di bawah untuk mengonfirmasi email ini untuk akun @${u.username}.`, 'Konfirmasi email', `${appUrl(req)}/?verify=${t}`, 'Link berlaku 24 jam. Abaikan email ini kalau kamu tidak merasa mendaftar.'));
+    return sendMail(gameMail(email, 'Konfirmasi email akun Monoroll', `Halo ${u.displayName}, tekan tombol di bawah untuk mengonfirmasi email ini untuk akun @${u.username}.`, 'Konfirmasi email', `${appUrl(req)}/?verify=${t}`, 'Link berlaku 24 jam. Abaikan email ini kalau kamu tidak merasa mendaftar.'));
   };
   const cleanEmail = (v: unknown) => {
     const e = String(v ?? '').trim().toLowerCase();
     if (!EMAIL_RE.test(e)) throw new HttpError(400, 'Format email tidak valid');
     return e;
+  };
+  /** Pemilik email yang SUDAH terkonfirmasi. Klaim email yang belum dikonfirmasi di akun lain dilepas,
+   *  supaya orang tidak bisa mendaftar pakai email korban lalu "menangkap" login korban ke akunnya. */
+  const verifiedOwner = (email: string): UserRec | undefined => {
+    const u = db.byEmailAddr(email);
+    if (u && !u.emailVerified) {
+      db.setEmail(u, undefined, false);
+      return undefined;
+    }
+    return u;
   };
   const requireCurrentPassword = (u: UserRec, pw: unknown) => {
     if (u.pass && !checkPassword(String(pw ?? ''), u.pass)) throw new HttpError(401, 'Password sekarang salah');
@@ -232,7 +242,7 @@ export function createApi(db: Db, social: Social) {
           throw new HttpError(400, o.tries > 0 ? 'Kode salah' : 'Terlalu banyak kode salah. Minta kode baru.');
         }
         otps.delete(email);
-        let u = db.byEmailAddr(email);
+        let u = verifiedOwner(email);
         let created = false;
         if (!u) {
           const local = email.split('@')[0];
@@ -257,7 +267,7 @@ export function createApi(db: Db, social: Social) {
         let u = db.byGoogleSub(g.sub);
         let created = false;
         // email Google sama dengan akun email yang sudah ada → akun yang sama
-        const same = !u && g.verified && g.email ? db.byEmailAddr(g.email.toLowerCase()) : undefined;
+        const same = !u && g.verified && g.email ? verifiedOwner(g.email.toLowerCase()) : undefined;
         if (same) {
           db.linkGoogle(same, g.sub, g.picture);
           u = same;
@@ -306,7 +316,7 @@ export function createApi(db: Db, social: Social) {
         const u = q.includes('@') ? db.byEmailAddr(q) : db.byUsername(q);
         if (u?.email) {
           const t = db.newMailToken(u.id, 'reset', 30);
-          sendMail(gameMail(u.email, 'Atur ulang password Monopoli 3D', `Halo ${u.displayName}, ada permintaan atur ulang password untuk akun @${u.username}.`, 'Buat password baru', `${appUrl(req)}/?reset=${t}`, 'Link berlaku 30 menit dan hanya bisa dipakai sekali. Abaikan email ini kalau bukan kamu yang meminta.')).catch((e) => console.error('gagal kirim email reset', e));
+          sendMail(gameMail(u.email, 'Atur ulang password Monoroll', `Halo ${u.displayName}, ada permintaan atur ulang password untuk akun @${u.username}.`, 'Buat password baru', `${appUrl(req)}/?reset=${t}`, 'Link berlaku 30 menit dan hanya bisa dipakai sekali. Abaikan email ini kalau bukan kamu yang meminta.')).catch((e) => console.error('gagal kirim email reset', e));
         }
         // jawaban selalu sama → tidak membocorkan username/email mana yang terdaftar
         return json(res, 200, { ok: true, mailEnabled: mailEnabled() }), true;
@@ -357,6 +367,8 @@ export function createApi(db: Db, social: Social) {
         const b = await body(req);
         if (String(b.confirm ?? '').toLowerCase() !== u.username) throw new HttpError(400, 'Ketik username kamu untuk konfirmasi');
         requireCurrentPassword(u, b.password);
+        // nama admin tidak boleh dilepas: siapa pun yang mendaftar ulang nama itu akan jadi admin
+        if (ADMINS.includes(u.username)) throw new HttpError(400, 'Akun admin tidak bisa dihapus. Hapus dulu namanya dari ADMIN_USERNAMES di server.');
         const friends = [...u.friends];
         dropAvatar(u.avatar);
         db.remove(u);

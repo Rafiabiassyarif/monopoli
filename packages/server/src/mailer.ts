@@ -63,7 +63,7 @@ export async function sendMail(m: Mail): Promise<void> {
   }
   const host = process.env.SMTP_HOST || 'smtp.gmail.com';
   const port = Number(process.env.SMTP_PORT || 465);
-  const from = process.env.SMTP_FROM || `Monopoli 3D <${user}>`;
+  const from = process.env.SMTP_FROM || `Monoroll <${user}>`;
   const fromAddr = /<([^>]+)>/.exec(from)?.[1] ?? from;
 
   let sock: Socket | TLSSocket =
@@ -127,13 +127,13 @@ export async function sendMail(m: Mail): Promise<void> {
 export function codeMail(to: string, code: string): Mail {
   return {
     to,
-    subject: `Kode masuk Monopoli 3D: ${code}`,
-    text: `Kode masuk Monopoli 3D kamu: ${code}\n\nBerlaku 10 menit. Abaikan email ini kalau kamu tidak sedang masuk.\n\n— Monopoli 3D`,
+    subject: `Kode masuk Monoroll: ${code}`,
+    text: `Kode masuk Monoroll kamu: ${code}\n\nBerlaku 10 menit. Abaikan email ini kalau kamu tidak sedang masuk.\n\n— Monoroll`,
     html: `<div style="font-family:system-ui,sans-serif;max-width:480px;margin:auto;padding:24px;background:#0b0d14;color:#f4f4f6;border-radius:16px">
-<h2 style="margin:0 0 12px;color:#fbbf24">Monopoli 3D</h2>
+<h2 style="margin:0 0 12px;color:#fbbf24">Monoroll</h2>
 <p style="line-height:1.6">Kode masuk kamu:</p>
 <p style="font-size:34px;font-weight:800;letter-spacing:8px;margin:16px 0;color:#fbbf24">${code}</p>
-<p style="font-size:13px;color:#bfc3d1;line-height:1.5">Berlaku 10 menit. Abaikan email ini kalau kamu tidak sedang masuk ke Monopoli 3D.</p>
+<p style="font-size:13px;color:#bfc3d1;line-height:1.5">Berlaku 10 menit. Abaikan email ini kalau kamu tidak sedang masuk ke Monoroll.</p>
 </div>`,
   };
 }
@@ -144,9 +144,9 @@ export function gameMail(to: string, subject: string, intro: string, button: str
   return {
     to,
     subject,
-    text: `${intro}\n\n${button}: ${link}\n\n${note}\n\n— Monopoli 3D`,
+    text: `${intro}\n\n${button}: ${link}\n\n${note}\n\n— Monoroll`,
     html: `<div style="font-family:system-ui,sans-serif;max-width:480px;margin:auto;padding:24px;background:#0b0d14;color:#f4f4f6;border-radius:16px">
-<h2 style="margin:0 0 12px;color:#fbbf24">Monopoli 3D</h2>
+<h2 style="margin:0 0 12px;color:#fbbf24">Monoroll</h2>
 <p style="line-height:1.6">${esc(intro)}</p>
 <p style="margin:24px 0"><a href="${esc(link)}" style="background:#fbbf24;color:#1c1203;padding:12px 20px;border-radius:999px;text-decoration:none;font-weight:700">${esc(button)}</a></p>
 <p style="font-size:13px;color:#bfc3d1;line-height:1.5">${esc(note)}</p>
